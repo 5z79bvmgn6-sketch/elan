@@ -1,7 +1,7 @@
 // Composants communs.
 import { html, useState, useEffect, useRef } from './lib/preact-htm.js';
 export { html, useState, useEffect, useRef };
-export { useMemo, useCallback } from './lib/preact-htm.js';
+export { useMemo, useCallback, useLayoutEffect } from './lib/preact-htm.js';
 
 const I = {
   accueil: 'M4 11 12 4l8 7v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z', haltere: 'M3 9v6M6.5 6.5v11M17.5 6.5v11M21 9v6M6.5 12h11', assiette: 'M7 3v7a2.5 2.5 0 0 0 5 0V3M9.5 3v18M17 21v-7c-2.5-.5-3-9 0-11z', courbe: 'M4 19V5M4 19h16M7.5 15l4-4.5 3 2.5 5-6.5', profil: 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4.5 20c.8-3.6 3.7-5.5 7.5-5.5s6.7 1.9 7.5 5.5',

@@ -12,8 +12,17 @@ const larg = async n => assert.equal(await p.evaluate(() => document.documentEle
 const ok = [], etape = async (n, f) => { await f(); ok.push(n); console.log('✓', n); };
 try {
   await p.goto(U);
-  await etape('accueil initial : profil vide, puis métabolisme calculé', async () => { assert.ok(await B('Commencer').isDisabled()); await p.getByLabel('Âge').fill('30'); await p.getByLabel(/Taille/).fill('180'); await p.getByLabel(/^Poids/).fill('70'); await p.getByText(/1.680 kcal/).waitFor(); await cap('01-bienvenue'); await larg('bienvenue'); await B('Commencer').click(); });
-  await etape('aucune donnée fictive', async () => { await p.getByText('Cette semaine').waitFor(); assert.equal(await p.getByText('À noter').count(), 3); assert.equal(await p.getByText('Derniers progrès').count(), 0); await cap('02-accueil'); await larg('accueil'); });
+  const suite = async () => { await p.locator('.suite').click(); await p.waitForTimeout(60); }, curseur = () => p.getByRole('slider'), lu = async () => +await curseur().getAttribute('aria-valuenow');
+  await etape('parcours : muscles choisis sur le corps, corps qui se retourne', async () => {
+    await suite(); await B('Homme').click(); await suite(); await B('Pecs', { exact: true }).click(); await B('Dos', { exact: true }).click(); await p.getByLabel('Corps vu de dos').waitFor(); assert.equal(await B('Pecs', { exact: true }).getAttribute('aria-pressed'), 'true'); await cap('01-muscles'); await larg('muscles'); await suite(); });
+  await etape('parcours : âge, taille et poids au doigt', async () => {
+    await curseur().evaluate(e => { e.scrollTop += 62 * 5; }); await p.waitForTimeout(350); assert.equal(await lu(), 30); await suite();
+    await curseur().evaluate(e => { e.scrollTop += 62 * 8; }); await p.waitForTimeout(350); assert.equal(await lu(), 180); await cap('01-taille'); await larg('taille'); await suite();
+    await curseur().evaluate(e => { e.scrollLeft -= 11 * 4; }); await p.waitForTimeout(350); assert.equal(await lu(), 70); await B('Ajouter 500 g').click(); await p.waitForTimeout(150); assert.equal(await lu(), 70.5); await B('Retirer 500 g').click(); await p.waitForTimeout(150); assert.equal(await lu(), 70); await suite();
+    assert.equal(await lu(), 70); await curseur().evaluate(e => { e.scrollLeft += 11 * 10; }); await p.waitForTimeout(350); assert.equal(await lu(), 75); await p.getByText('+5 kg').waitFor(); await cap('01-poids-vise'); await larg('poids visé'); });
+  await etape('parcours : retour sans perte, rythme, programme, métabolisme calculé', async () => {
+    await B('Retour').click(); assert.equal(await lu(), 70); await suite(); assert.equal(await lu(), 75); await suite(); await B(/^5/).click(); await suite(); await suite(); await suite(); await p.getByText(/1.680 kcal/).waitFor(); await cap('01-pret'); await larg('prêt'); await B('Commencer').click(); });
+  await etape('aucune donnée fictive', async () => { await p.getByRole('heading', { name: 'Cette semaine' }).waitFor(); assert.equal(await p.getByText('À noter').count(), 3); await p.getByText('Tes priorités').waitFor(); await p.getByText(/objectif 75 kg/).waitFor(); assert.equal(await p.getByText('Derniers progrès').count(), 0); await cap('02-accueil'); await larg('accueil'); });
   await etape('séance en un clic, série saisie au pavé', async () => {
     await va('#/programmes'); await va('#/'); const d = p.locator('.affiche').getByRole('button').first(); await d.click(); await p.waitForURL(/seance/); await p.waitForTimeout(150);
     if (!await p.locator('.serie').count()) { await B('Ajouter un exercice').click(); await p.getByRole('searchbox').fill('chest press'); await B(/Développé assis/).click(); }

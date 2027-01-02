@@ -9,7 +9,8 @@ import { Catalogue, Fiche } from './vues/exercices.js';
 import { Entrainement, Programmes, Programme, Modele } from './vues/entrainement.js';
 import { Nutrition, ajouterAliment } from './vues/nutrition.js';
 import { Progression, Assistant } from './vues/progression.js';
-import { Profil, Bienvenue, Objectifs, Club, Reprise, Sante, IA, Donnees } from './vues/profil.js';
+import { Parcours } from './vues/parcours.js';
+import { Profil, Objectifs, Club, Reprise, Sante, IA, Donnees } from './vues/profil.js';
 
 const VUES = { '': Accueil, recup: Recup, assistant: Assistant, seance: Seance, 'bilan-seance': BilanSeance, exos: Catalogue, exo: Fiche, entrainement: Entrainement, programmes: Programmes, programme: Programme, modele: Modele, nutrition: Nutrition, progression: Progression, profil: Profil, objectifs: Objectifs, club: Club, reprise: Reprise, sante: Sante, ia: IA, donnees: Donnees };
 const ONGLET = { '': 0, recup: 0, assistant: 0, seance: 1, 'bilan-seance': 1, exos: 1, exo: 1, entrainement: 1, programmes: 1, programme: 1, modele: 1, nutrition: 2, progression: 3 };
@@ -21,7 +22,8 @@ const actions = () => ouvrirFeuille('Ajouter', () => { const c = enCours(), p = 
 function App() {
   useStore(); const [v = '', p] = useRoute(), Vue = VUES[v] || Accueil, c = enCours(), live = v === 'seance';
   useEffect(toutFermer, [v, p]);
-  if (!S.kv.profil) return html`<${Bienvenue} /><${Couches} />`;
+  if (!S.kv.profil) return html`<${Parcours} neuf /><${Couches} />`;
+  if (v === 'parcours') return html`<${Parcours} /><${Couches} />`;
   const o = ONGLET[v] ?? 4;
   return html`${S.erreur && html`<div class="note orange" role="alert" style="position:fixed;inset:env(safe-area-inset-top) 0 auto;z-index:50;border-radius:0"><b>Attention, rien n'est enregistré</b><span>${S.erreur}</span></div>`}<${Vue} key=${v + '/' + (p || '')} id=${p} d=${p} onglet=${p} />${c && !live && html`<${Reprendre} s=${c} />`}${!live && html`<button class="plus" aria-label="Action rapide" onClick=${actions}><${Icone} n="plus" /></button>`}
     <nav class="nav" aria-label="Menu principal"><div>${NAV.map(([h, t, i], k) => html`<a href=${h} aria-current=${k === o ? 'page' : undefined}><${Icone} n=${i} />${t}</a>`)}</div></nav><${Couches} />`;

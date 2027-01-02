@@ -12,7 +12,7 @@ Aucune compilation : ce sont des fichiers statiques, à héberger tels quels en 
 
 ## Organisation
 - `calc.js`, `metier.js`, `store.js` : calculs, règles d'entraînement, stockage (IndexedDB).
-- `vues/` : écrans. `data/` : exercices, machines, programmes, clubs, table CIQUAL.
+- `vues/` : écrans, dont `parcours.js` (une question par écran, molette et cadran). `data/` : exercices, machines, programmes, clubs, table CIQUAL.
 - `aliments.js` : CIQUAL, Open Food Facts, scanner, photo. `sante.js` : import Apple Santé.
 - `outils/ciqual.py` : régénère `data/ciqual.json` depuis la table officielle.
 
